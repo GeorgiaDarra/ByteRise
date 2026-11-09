@@ -1,0 +1,3 @@
+#!/bin/sh
+mvn_version="3.9.6"
+#
