@@ -23,5 +23,9 @@ public final class HttpUtil{
     }
     public static void sendError(HttpExchange ex, ErrorCode code, String message) throws IOException {
         sendJson(ex, code.getStatus(), new ErrorResponse(code.name(), message));
-}
+    }
+    public static void sendError(HttpExchange ex, ErrorCode code) throws IOException{
+        sendError(ex, code, code.getDescription());
+    }
+
 }
