@@ -1,0 +1,43 @@
+package com.byterise.elevator;
+
+import com.byterise.common.HttpStatus;
+import com.byterise.common.Json;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+public class StatusHandler implements HttpHandler {
+
+    private final ElevatorController controller;
+
+    public StatusHandler(ElevatorController controller) {
+        this.controller = controller;
+    }
+
+    @Override
+    public void handle(HttpExchange exchange) throws IOException {
+        try (exchange) {
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                sendResponse(exchange, HttpStatus.BAD_REQUEST, "{\"error\":\"Method not allowed\"}");
+                return;
+            }
+
+            Object statusResult = controller.status();
+            String body = (statusResult instanceof String s) ? s : Json.toJson(statusResult);
+
+            exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+            sendResponse(exchange, HttpStatus.OK, body);
+        }
+    }
+
+    private void sendResponse(HttpExchange exchange, int statusCode, String body) throws IOException {
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        exchange.sendResponseHeaders(statusCode, bytes.length);
+        try (OutputStream os = exchange.getResponseBody()) {
+            os.write(bytes);
+        }
+    }
+}
