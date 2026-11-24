@@ -46,11 +46,13 @@ public class CommandsHandler implements HttpHandler {
                 sendError(exchange, HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Invalid JSON");
                 return;
             }
+
             if (request == null || request.getCallId() < 1) {
                 sendError(exchange, HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Invalid command request");
                 return;
             }
 
+            int callId = request.getCallId();
             int origin = request.getPickupFloor();
             int destination = request.getDestinationFloor();
 
@@ -73,12 +75,9 @@ public class CommandsHandler implements HttpHandler {
                 );
                 return;
             }
+
             try {
-                CommandResponse response = controller.addCommand(
-                        request.getCallId(),
-                        origin,
-                        destination
-                );
+                CommandResponse response = controller.addCommand(callId, origin, destination);
                 String jsonResponse = Json.toJson(response);
                 exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
                 sendResponse(exchange, HttpStatus.CREATED, jsonResponse);
