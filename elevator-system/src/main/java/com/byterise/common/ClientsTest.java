@@ -4,6 +4,7 @@ package com.byterise.common;
 import com.byterise.central.CentralServer;
 import com.byterise.central.ElevatorClient;
 import com.byterise.elevator.ElevatorServer;
+import com.byterise.central.StubCentralService;
 import com.byterise.elevator.StubElevatorController;
 import com.byterise.ui.CentralClient;
 import com.sun.net.httpserver.HttpServer;
