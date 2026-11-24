@@ -1,4 +1,3 @@
-
 package com.byterise.common;
 
 import com.byterise.central.CentralServer;
