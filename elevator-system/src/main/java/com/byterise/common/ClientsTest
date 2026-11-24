@@ -5,13 +5,13 @@ import com.byterise.common.CommandRequest;
 import com.byterise.common.CommandResponse;
 import com.byterise.common.ErrorResponse;
 import com.byterise.common.Json;
+import com.byterise.central.StubCentralService;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
-import com.byterise.central.StubCentralService;
 
 public class ElevatorClient {
 
