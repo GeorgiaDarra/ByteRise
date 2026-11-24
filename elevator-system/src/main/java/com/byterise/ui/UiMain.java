@@ -1,6 +1,6 @@
 package com.byterise.ui;
 
-import com.byterise.client.CentralClient;
+import com.byterise.ui.CentralClient;
 import com.byterise.common.ApiException;
 import java.io.IOException;
 import java.util.Scanner;
