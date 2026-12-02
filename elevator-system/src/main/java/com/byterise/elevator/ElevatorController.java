@@ -6,5 +6,5 @@ public interface ElevatorController {
 
     CommandResponse status();
 
-    CommandResponse addCommand(int pickupFloor, int destinationFloor) throws CommandRejectedException;
+    CommandResponse addCommand(int callId, int pickupFloor, int destinationFloor) throws CommandRejectedException;
 }

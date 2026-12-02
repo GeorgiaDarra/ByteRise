@@ -55,6 +55,7 @@ public class CommandsHandler implements HttpHandler {
 
             try {
                 CommandResponse response = controller.addCommand(
+                        request.getCallId(),
                         request.getPickupFloor(),
                         request.getDestinationFloor()
                 );
@@ -68,9 +69,12 @@ public class CommandsHandler implements HttpHandler {
     }
 
     private boolean isValidRequest(CommandRequest request) {
+        int callId = request.getCallId();
         int origin = request.getPickupFloor();
         int destination = request.getDestinationFloor();
-
+        if (callId < 1) {
+            return false;
+        }
         if (origin < 1 || origin > floors || destination < 1 || destination > floors) {
             return false;
         }

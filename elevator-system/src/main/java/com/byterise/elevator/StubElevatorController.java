@@ -42,7 +42,7 @@ public class StubElevatorController implements ElevatorController {
     }
 
     @Override
-    public CommandResponse addCommand(int pickupFloor, int destinationFloor) throws CommandRejectedException {
+    public CommandResponse addCommand(int callId, int pickupFloor, int destinationFloor) throws CommandRejectedException {
         if (this.elevatorState == ElevatorState.MAINTENANCE) {
             throw new CommandRejectedException(
                     "Elevator " + elevatorId + " cannot accept commands while in MAINTENANCE"
