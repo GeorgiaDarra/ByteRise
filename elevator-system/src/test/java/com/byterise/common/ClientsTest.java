@@ -132,5 +132,4 @@ class ClientsTest {
         );
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, ex.status());
     }
-
 }
