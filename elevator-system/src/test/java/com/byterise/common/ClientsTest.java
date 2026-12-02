@@ -12,6 +12,7 @@ import java.net.InetSocketAddress;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.net.ServerSocket;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -93,9 +94,10 @@ class ClientsTest {
     // 4. CentralClient προς θύρα όπου δεν ακούει κανείς -> IOException
     @Test
     void centralClientToClosedPortThrowsIoException() throws IOException {
-        HttpServer tempServer = HttpServer.create(new InetSocketAddress(0), 0);
-        int closedPort = tempServer.getAddress().getPort();
-        tempServer.stop(0);
+      int closedPort;
+     try (ServerSocket s = new ServerSocket(0)) {
+    closedPort = s.getLocalPort();
+    }
 
         CentralClient unreachableClient = new CentralClient("http://localhost:" + closedPort);
 
