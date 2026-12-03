@@ -73,7 +73,6 @@ public class CommandsHandler implements HttpHandler {
                 );
                 return;
             }
-
             try {
                 CommandResponse response = controller.addCommand(
                         request.getCallId(),
