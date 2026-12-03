@@ -42,10 +42,16 @@ public class StubElevatorController implements ElevatorController {
     }
 
     @Override
-    public CommandResponse addCommand(int callId, int pickupFloor, int destinationFloor) throws CommandRejectedException {
+    public CommandResponse addCommand(int callId, int pickupFloor, int destinationFloor) throws ElevatorFullException, ElevatorOutOfServiceException {
         if (this.elevatorState == ElevatorState.MAINTENANCE) {
-            throw new CommandRejectedException(
-                    "Elevator " + elevatorId + " cannot accept commands while in MAINTENANCE"
+            throw new ElevatorOutOfServiceException(
+                    "Elevator " + elevatorId + " is out of service (in MAINTENANCE)"
+            );
+        }
+
+        if (this.passengers >= this.capacity) {
+            throw new ElevatorFullException(
+                    "Elevator " + elevatorId + " is full (" + passengers + "/" + capacity + ")"
             );
         }
 

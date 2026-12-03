@@ -4,7 +4,8 @@ public enum ErrorCode{
      INVALID_REQUEST(HttpStatus.BAD_REQUEST,"άκυρο JSON, πεδίο που λείπει, λάθος μέθοδος HTTP"),
     FLOOR_OUT_OF_RANGE(HttpStatus.BAD_REQUEST,"όροφος εκτός ορίων"),
     SAME_FLOOR(HttpStatus.BAD_REQUEST,"ίδιος όροφος αφετηρίας και προορισμού"),
-    COMMAND_REJECTED(HttpStatus.CONFLICT, "ο ανελκυστήρας δν δέχεται εντολή"),
+    ELEVATOR_FULL(HttpStatus.CONFLICT, "ο ανελκυστήρας είναι γεμάτος"),
+    ELEVATOR_OUT_OF_SERVICE(HttpStatus.SERVICE_UNAVAILABLE, "ο ανελκυστήρας είναι εκτός λειτουργίας"),
     ELEVATOR_UNREACHABLE(HttpStatus.BAD_GATEWAY, "κάποιος ανελκυστήρας δεν απάντησε"),
     NO_ELEVATOR_AVAILABLE(HttpStatus.SERVICE_UNAVAILABLE,"δεν υπάρχει διαθέσιμος ανελκυστήρας");
     private final int status;

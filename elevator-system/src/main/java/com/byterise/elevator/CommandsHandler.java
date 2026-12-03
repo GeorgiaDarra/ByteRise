@@ -62,8 +62,10 @@ public class CommandsHandler implements HttpHandler {
                 String jsonResponse = Json.toJson(response);
                 exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
                 sendResponse(exchange, HttpStatus.CREATED, jsonResponse);
-            } catch (CommandRejectedException e) {
-                sendResponse(exchange, HttpStatus.CONFLICT, "{\"error\":\"" + escapeJson(e.getMessage()) + "\"}");
+            } catch (ElevatorFullException e) {
+                sendResponse(exchange, HttpStatus.CONFLICT, "{\"message\":\"" + escapeJson(e.getMessage()) + "\"}");
+            } catch (ElevatorOutOfServiceException e) {
+                sendResponse(exchange, HttpStatus.SERVICE_UNAVAILABLE, "{\"message\":\"" + escapeJson(e.getMessage()) + "\"}");
             }
         }
     }

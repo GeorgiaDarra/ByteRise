@@ -69,7 +69,7 @@ class ElevatorServerTest {
 
     @Test
     void postValidCommandReturns201AndIncludesNextStops() throws Exception {
-        String body = "{\"pickupFloor\":3,\"destinationFloor\":7}";
+        String body = "{\"callId\":1,\"pickupFloor\":3,\"destinationFloor\":7}";
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/api/commands"))
                 .header("Content-Type", "application/json")
@@ -99,10 +99,10 @@ class ElevatorServerTest {
     }
 
     @Test
-    void postWhenInMaintenanceReturns409() throws Exception {
+    void postWhenInMaintenanceReturns503() throws Exception {
         controller.setMaintenance(true);
 
-        String body = "{\"pickupFloor\":3,\"destinationFloor\":7}";
+        String body = "{\"callId\":1,\"pickupFloor\":3,\"destinationFloor\":7}";
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/api/commands"))
                 .header("Content-Type", "application/json")
@@ -111,7 +111,7 @@ class ElevatorServerTest {
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(HttpStatus.CONFLICT, response.statusCode());
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, response.statusCode());
     }
 
     @Test
