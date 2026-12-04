@@ -28,6 +28,18 @@ public class ElevatorServer {
     }
 
     public static void main(String[] args) throws IOException {
+        String evaluatorUrl = null;
+        List<String> position = new ArrayList<>();
+        for (String arg : args) {
+            if(arg.startsWith("--evaluator=")){
+                evaluatorUrl = arg.substring("--evaluator=".length());
+            } else {
+                position.add(arg);
+            }
+        }
+        args.position.toArray[new String(0)];
+        EventClient evclient = new EventClient(evaluatorUrl);
+        System.out.println("Events: " + (evaluatorUrl !=null ? "active" : "inactive"));
         if (args.length < 1 || args[0] == null || args[0].isBlank()) {
             throw new IllegalArgumentException("Elevator id is required as first argument.");
         }
