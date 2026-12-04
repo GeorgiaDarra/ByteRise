@@ -25,31 +25,36 @@ public class CentralClient {
                 .build();
     }
 
-    public String requestElevator(int source, int destination) throws IOException, InterruptedException, ApiException {
-        String jsonPayload = Json.toJson(new CallRequest(source, destination));
+    public CallResponse call(int fromFloor, int toFloor) throws IOException, InterruptedException,  ApiException {
+        String jsonPayload = Json.toJson(new CallRequest(fromFloor, toFloor));
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(baseUrl + "/api/calls"))
+                .uri(URI.create(baseUrl + "/api/calls/"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
                 .build();
-
+        
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
         int statusCode = response.statusCode();
         String responseBody = response.body();
 
         if (statusCode == 201) {
-            return Json.fromJson(responseBody, CallResponse.class).getAssignedElevator();
+            return Json.fromJson(responseBody, CallResponse.class);
         }
 
         String errorMessage = responseBody;
         try {
-            errorMessage = Json.fromJson(responseBody, ErrorResponse.class).getMessage();
+            ErrorResponse errorResponse = Json.fromJson(errorMessage, ErrorResponse.class);
+            if (errorResponse != null && errorResponse.getMessage() != null) {
+                errorMessage = errorResponse.getMessage();
+            }
         } catch (RuntimeException e) {
-
+            //fallback
         }
-
         throw new ApiException(statusCode, errorMessage);
+    } 
+    public String requestElevator(int fromFloor, int toFloor) throws IOException, InterruptedException, ApiException {
+        return call(fromFloor, toFloor).getAssignedElevator();
     }
 }
