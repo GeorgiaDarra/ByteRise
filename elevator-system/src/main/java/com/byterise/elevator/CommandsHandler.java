@@ -46,8 +46,7 @@ public class CommandsHandler implements HttpHandler {
                 sendError(exchange, HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Invalid JSON");
                 return;
             }
-
-            if (request == null) {
+            if (request == null || request.getCallId() < 1) {
                 sendError(exchange, HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Invalid command request");
                 return;
             }
@@ -76,13 +75,20 @@ public class CommandsHandler implements HttpHandler {
             }
 
             try {
-                CommandResponse response = controller.addCommand(origin, destination);
+                CommandResponse response = controller.addCommand(
+                        request.getCallId(),
+                        origin,
+                        destination
+                );
                 String jsonResponse = Json.toJson(response);
                 exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
                 sendResponse(exchange, HttpStatus.CREATED, jsonResponse);
-            } catch (CommandRejectedException e) {
-                sendError(exchange, HttpStatus.CONFLICT, "COMMAND_REJECTED", e.getMessage());
+            } catch (ElevatorFullException e) {
+                sendError(exchange, HttpStatus.CONFLICT, "ELEVATOR_FULL", e.getMessage());
+            } catch (ElevatorOutOfServiceException e) {
+                sendError(exchange, HttpStatus.SERVICE_UNAVAILABLE, "ELEVATOR_OUT_OF_SERVICE", e.getMessage());
             }
+
         }
     }
 

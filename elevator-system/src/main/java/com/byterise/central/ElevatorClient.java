@@ -34,9 +34,9 @@ public class ElevatorClient {
         return handleResponse(response, 200);
     }
 
-    public CommandResponse sendCommand(int pickupFloor, int destinationFloor)
+    public CommandResponse sendCommand(int callId, int pickupFloor, int destinationFloor)
             throws IOException, InterruptedException, ApiException {
-        String jsonPayload = Json.toJson(new CommandRequest(pickupFloor, destinationFloor));
+        String jsonPayload = Json.toJson(new CommandRequest(callId, pickupFloor, destinationFloor));
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/api/commands"))

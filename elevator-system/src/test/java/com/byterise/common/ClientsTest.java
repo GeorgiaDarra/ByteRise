@@ -117,21 +117,22 @@ class ClientsTest {
     // 6. sendCommand(3, 7) -> το nextStops περιέχει το 3 και το 7
     @Test
     void elevatorClientSendCommandAddsPickupAndDestinationToNextStops() throws Exception {
-        CommandResponse response = elevatorClient.sendCommand(3, 7);
+        CommandResponse response = elevatorClient.sendCommand(1, 3, 7);
         assertTrue(response.getNextStops().contains(3));
         assertTrue(response.getNextStops().contains(7));
     }
 
-    // 7. Ανελκυστήρας σε συντήρηση -> ApiException 409
+    // Ανελκυστήρας σε συντήρηση -> ApiException 503
     @Test
-    void elevatorClientSendCommandInMaintenanceThrows409() {
+    void elevatorClientSendCommandInMaintenanceThrows503() {
         elevatorController.setMaintenance(true);
 
         ApiException ex = assertThrows(
                 ApiException.class,
-                () -> elevatorClient.sendCommand(3, 7)
+                () -> elevatorClient.sendCommand(2, 3, 7)
         );
-        assertEquals(HttpStatus.CONFLICT, ex.status());
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, ex.status());
     }
+
 }
 
