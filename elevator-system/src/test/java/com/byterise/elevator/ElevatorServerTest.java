@@ -69,7 +69,7 @@ class ElevatorServerTest {
 
     @Test
     void postValidCommandReturns201AndIncludesNextStops() throws Exception {
-        String body = "{\"pickupFloor\":3,\"destinationFloor\":7}";
+        String body = "{\"callId\":1,\"pickupFloor\":3,\"destinationFloor\":7}";
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/api/commands"))
                 .header("Content-Type", "application/json")
@@ -86,7 +86,7 @@ class ElevatorServerTest {
 
     @Test
     void postSamePickupAndDestinationFloorReturns400() throws Exception {
-        String body = "{\"pickupFloor\":4,\"destinationFloor\":4}";
+        String body = "{\"callId\":1,\"pickupFloor\":4,\"destinationFloor\":4}";
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/api/commands"))
                 .header("Content-Type", "application/json")
@@ -99,9 +99,7 @@ class ElevatorServerTest {
     }
 
     @Test
-    void postWhenInMaintenanceReturns409() throws Exception {
-        controller.setMaintenance(true);
-
+    void postWithoutCallIdReturns400() throws Exception {
         String body = "{\"pickupFloor\":3,\"destinationFloor\":7}";
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/api/commands"))
@@ -111,7 +109,23 @@ class ElevatorServerTest {
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(HttpStatus.CONFLICT, response.statusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, response.statusCode());
+    }
+
+    @Test
+    void postWhenInMaintenanceReturns503() throws Exception {
+        controller.setMaintenance(true);
+
+        String body = "{\"callId\":1,\"pickupFloor\":3,\"destinationFloor\":7}";
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/api/commands"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        assertEquals(503, response.statusCode());
     }
 
     @Test

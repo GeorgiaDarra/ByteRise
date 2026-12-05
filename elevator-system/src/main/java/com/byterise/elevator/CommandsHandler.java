@@ -63,7 +63,7 @@ public class CommandsHandler implements HttpHandler {
                 exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
                 sendResponse(exchange, HttpStatus.CREATED, jsonResponse);
             } catch (CommandRejectedException e) {
-                sendResponse(exchange, HttpStatus.CONFLICT, "{\"error\":\"" + escapeJson(e.getMessage()) + "\"}");
+                sendResponse(exchange, HttpStatus.SERVICE_UNAVAILABLE, "{\"error\":\"" + escapeJson(e.getMessage()) + "\"}");
             }
         }
     }
