@@ -21,7 +21,7 @@ public class StatusHandler implements HttpHandler {
     public void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
             if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
-                sendResponse(exchange, HttpStatus.BAD_REQUEST, "{\"error\":\"Method not allowed\"}");
+                sendError(exchange, HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Method not allowed");
                 return;
             }
 
@@ -33,11 +33,24 @@ public class StatusHandler implements HttpHandler {
         }
     }
 
+    private void sendError(HttpExchange exchange, int statusCode, String errorCode, String message) throws IOException {
+        exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+        String errorBody = "{\"error\":\"" + escapeJson(errorCode) + "\",\"message\":\"" + escapeJson(message) + "\"}";
+        sendResponse(exchange, statusCode, errorBody);
+    }
+
     private void sendResponse(HttpExchange exchange, int statusCode, String body) throws IOException {
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         exchange.sendResponseHeaders(statusCode, bytes.length);
         try (OutputStream os = exchange.getResponseBody()) {
             os.write(bytes);
         }
+    }
+
+    private String escapeJson(String text) {
+        if (text == null) {
+            return "";
+        }
+        return text.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 }

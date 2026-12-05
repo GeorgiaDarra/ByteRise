@@ -8,6 +8,8 @@ import java.net.InetSocketAddress;
 public class ElevatorServer {
 
     private static final int BASE_PORT = 8001;
+    private static final int DEFAULT_FLOORS = 10;
+    private static final int DEFAULT_CAPACITY = 10;
 
     public static int portFor(char elevatorId) {
         if (elevatorId < 'A' || elevatorId > 'T') {
@@ -23,5 +25,22 @@ public class ElevatorServer {
         server.setExecutor(null);
         server.start();
         return server;
+    }
+
+    public static void main(String[] args) throws IOException {
+        if (args.length < 1 || args[0] == null || args[0].isBlank()) {
+            throw new IllegalArgumentException("Elevator id is required as first argument.");
+        }
+
+        char elevatorId = args[0].charAt(0);
+        int floors = DEFAULT_FLOORS;
+
+        if (args.length >= 2 && args[1] != null && !args[1].isBlank()) {
+            floors = Integer.parseInt(args[1]);
+        }
+
+        int port = portFor(elevatorId);
+        ElevatorController controller = new StubElevatorController(String.valueOf(elevatorId), DEFAULT_CAPACITY);
+        start(port, controller, floors);
     }
 }

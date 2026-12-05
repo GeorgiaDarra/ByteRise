@@ -9,7 +9,7 @@ public class StubCentralService implements CentralService{
     }
 
     @Override
-    public String assign(int fromFloor,int toFloor) throws NoElevatorAvailableException{
+    public String assign(int callId, int fromFloor,int toFloor) throws NoElevatorAvailableException{
         if(empty == true){
             throw new NoElevatorAvailableException("No elevator available");
         }else {
