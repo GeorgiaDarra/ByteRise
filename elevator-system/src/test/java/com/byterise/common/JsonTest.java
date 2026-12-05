@@ -52,4 +52,12 @@ public class JsonTest{
             // σωστό αποτέλεσμα
         }
     }
+    
+@Test
+    public void callResponseToJSONandBack() {
+        CallResponse obj1 = new CallResponse(1, "A");
+        String json = Json.toJson(obj1);
+        CallResponse obj2 = Json.fromJson(json, CallResponse.class);
+        assertEquals(obj1.getAssignedElevator(), obj2.getAssignedElevator());
+    }
 }

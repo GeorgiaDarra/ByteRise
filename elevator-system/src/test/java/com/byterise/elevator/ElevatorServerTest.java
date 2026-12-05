@@ -86,7 +86,21 @@ class ElevatorServerTest {
 
     @Test
     void postSamePickupAndDestinationFloorReturns400() throws Exception {
-        String body = "{\"pickupFloor\":4,\"destinationFloor\":4}";
+        String body = "{\"callId\":1,\"pickupFloor\":4,\"destinationFloor\":4}";
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/api/commands"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.statusCode());
+    }
+
+    @Test
+    void postWithoutCallIdReturns400() throws Exception {
+        String body = "{\"pickupFloor\":3,\"destinationFloor\":7}";
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/api/commands"))
                 .header("Content-Type", "application/json")
