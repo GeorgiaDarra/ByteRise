@@ -8,11 +8,10 @@ import com.byterise.elevator.StubElevatorController;
 import com.byterise.ui.CentralClient;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
-import java.net.InetSocketAddress;
+import java.net.ServerSocket;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import java.net.ServerSocket;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -94,10 +93,10 @@ class ClientsTest {
     // 4. CentralClient προς θύρα όπου δεν ακούει κανείς -> IOException
     @Test
     void centralClientToClosedPortThrowsIoException() throws IOException {
-      int closedPort;
-     try (ServerSocket s = new ServerSocket(0)) {
-    closedPort = s.getLocalPort();
-    }
+        int closedPort;
+        try (ServerSocket s = new ServerSocket(0)) {
+            closedPort = s.getLocalPort();
+        }
 
         CentralClient unreachableClient = new CentralClient("http://localhost:" + closedPort);
 
@@ -133,6 +132,4 @@ class ClientsTest {
         );
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, ex.status());
     }
-
 }
-

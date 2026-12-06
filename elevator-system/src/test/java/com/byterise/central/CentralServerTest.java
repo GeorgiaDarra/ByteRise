@@ -89,5 +89,22 @@ public class CentralServerTest{
     assertEquals(400, response.statusCode());
     assertTrue(response.body().contains("INVALID_REQUEST"));
     }
+
+    @Test
+    public void consecutiveValidCallsIncrementCallIdAndInvalidDoesNotConsume() throws Exception {
+        // 1ο εγκυρο αιτημα
+        HttpResponse<String> res1 = post("/api/calls", "{\"fromFloor\":3,\"toFloor\":7}");
+        assertEquals(201, res1.statusCode());
+        assertTrue(res1.body().contains("\"callId\":1"));
+
+        // ακυρο αιτημα
+        HttpResponse<String> resInvalid = post("/api/calls", "{\"fromFloor\":3,\"toFloor\":3}");
+        assertEquals(400, resInvalid.statusCode());
+
+        // 2ο εγκυρο αιτημα
+        HttpResponse<String> res2 = post("/api/calls", "{\"fromFloor\":2,\"toFloor\":5}");
+        assertEquals(201, res2.statusCode());
+        assertTrue(res2.body().contains("\"callId\":2"));
+    }
 }
 

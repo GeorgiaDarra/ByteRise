@@ -33,7 +33,6 @@ public class ElevatorClient {
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         return handleResponse(response, 200);
     }
-
     public CommandResponse sendCommand(int callId, int pickupFloor, int destinationFloor)
             throws IOException, InterruptedException, ApiException {
         String jsonPayload = Json.toJson(new CommandRequest(callId, pickupFloor, destinationFloor));
@@ -79,4 +78,3 @@ public class ElevatorClient {
         return baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
     }
 }
-
