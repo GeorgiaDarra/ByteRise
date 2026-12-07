@@ -21,6 +21,7 @@ public class ElevatorServer {
     public static HttpServer start(int port, ElevatorController controller, int floors) throws IOException {
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/api/status", new StatusHandler(controller));
+        server.createContext("/api/telemetry", new TelemetryHandler(controller));
         server.createContext("/api/commands", new CommandsHandler(controller, floors));
         server.setExecutor(null);
         server.start();
