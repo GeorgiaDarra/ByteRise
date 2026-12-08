@@ -11,6 +11,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import com.byterise.common.TelemetryResponse;
 
 public class ElevatorClient {
 
@@ -31,8 +32,19 @@ public class ElevatorClient {
                 .build();
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        return handleResponse(response, 200);
+        return handleResponse(response, 200, CommandResponse.class);
     }
+
+    public TelemetryResponse telemetry() throws IOException, InterruptedException, ApiException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/api/telemetry"))
+                .GET()
+                .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            return handleResponse(response, 200, TelemetryResponse.class);
+    }
+
     public CommandResponse sendCommand(int callId, int pickupFloor, int destinationFloor)
             throws IOException, InterruptedException, ApiException {
         String jsonPayload = Json.toJson(new CommandRequest(callId, pickupFloor, destinationFloor));
@@ -44,32 +56,34 @@ public class ElevatorClient {
                 .build();
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        return handleResponse(response, 201);
+        return handleResponse(response, 201, CommandResponse.class);
     }
 
-    private CommandResponse handleResponse(HttpResponse<String> response, int expectedStatus)
-            throws ApiException {
-        int statusCode = response.statusCode();
+    private <T> T handleResponse(HttpResponse<String> response, int expectedStatus, Class<T> responseType)
+        throws ApiException {
+        
+            int statusCode = response.statusCode();
         String responseBody = response.body();
 
         if (statusCode == expectedStatus) {
-            return Json.fromJson(responseBody, CommandResponse.class);
+            return Json.fromJson(responseBody, responseType);
         }
 
         String errorMessage = responseBody;
+        
         if (responseBody != null && !responseBody.isBlank()) {
             try {
                 ErrorResponse errorResponse = Json.fromJson(responseBody, ErrorResponse.class);
                 if (errorResponse != null && errorResponse.getMessage() != null && !errorResponse.getMessage().isBlank()) {
-                    errorMessage = errorResponse.getMessage();
+                 errorMessage = errorResponse.getMessage();
                 }
             } catch (RuntimeException ignored) {
                 // Κρατάμε το raw responseBody αν δεν είναι έγκυρο ErrorResponse JSON
             }
         }
 
-        throw new ApiException(statusCode, errorMessage);
-    }
+    throw new ApiException(statusCode, errorMessage);
+}
 
     private static String normalizeBaseUrl(String baseUrl) {
         if (baseUrl == null) {

@@ -2,6 +2,7 @@ package com.byterise.elevator;
 
 import com.byterise.common.CommandResponse;
 import com.byterise.common.ElevatorState;
+import com.byterise.common.TelemetryResponse;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,4 +78,17 @@ public class StubElevatorController implements ElevatorController {
                 capacity
         );
     }
+
+    @Override
+    public TelemetryResponse telemetry() {
+        String doors = (this.elevatorState == ElevatorState.DOORS_OPEN)
+            ? "OPEN"
+            : "CLOSED";
+
+        return new TelemetryResponse(
+            doors,
+            "REGULAR",
+            0.0
+         );
+    }   
 }
