@@ -8,9 +8,7 @@ public class CallResponse {
     private final String assignedElevator;
 
     @JsonCreator
-    public CallResponse(
-            @JsonProperty("callId") int callId,
-            @JsonProperty("assignedElevator") String assignedElevator) {
+    public CallResponse(@JsonProperty("callId") int callId, @JsonProperty("assignedElevator") String assignedElevator) {
         this.callId = callId;
         this.assignedElevator = assignedElevator;
     }
