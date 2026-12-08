@@ -8,10 +8,11 @@ import com.byterise.elevator.StubElevatorController;
 import com.byterise.ui.CentralClient;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
-import java.net.ServerSocket;
+import java.net.InetSocketAddress;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.net.ServerSocket;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -36,8 +37,6 @@ class ClientsTest {
         elevatorServer = ElevatorServer.start(0, elevatorController, FLOORS);
         int elevatorPort = elevatorServer.getAddress().getPort();
 
-        // Αν στο repo ο CentralServer.start έχει διαφορετική υπογραφή ή stub,
-        // προσαρμόζεις εδώ ανάλογα με την κλάση CentralServer / StubCentralService.
         centralServer = CentralServer.start(0, new StubCentralService(false), FLOORS);
         int centralPort = centralServer.getAddress().getPort();
 
@@ -55,14 +54,12 @@ class ClientsTest {
         }
     }
 
-    // 1. requestElevator(3, 7) -> "A"
-    @Test
+@Test
     void requestElevatorValidFloorsReturnsAssignedElevator() throws Exception {
-        String assigned = centralClient.requestElevator(3, 7);
-        assertEquals(ELEVATOR_ID, assigned);
+        CallResponse response = centralClient.call(3, 7); 
+        assertEquals(ELEVATOR_ID, response.getAssignedElevator());
     }
 
-    // 2. requestElevator(3, 3) -> ApiException με status() 400
     @Test
     void requestElevatorSameFloorThrows400() {
         ApiException ex = assertThrows(
@@ -72,7 +69,6 @@ class ClientsTest {
         assertEquals(HttpStatus.BAD_REQUEST, ex.status());
     }
 
-    // 3. Με StubCentralService(true) -> ApiException 503, με μήνυμα "No elevator available"
     @Test
     void requestElevatorWhenNoneAvailableThrows503() throws IOException {
         if (centralServer != null) {
@@ -90,7 +86,6 @@ class ClientsTest {
         assertEquals("No elevator available", ex.getMessage());
     }
 
-    // 4. CentralClient προς θύρα όπου δεν ακούει κανείς -> IOException
     @Test
     void centralClientToClosedPortThrowsIoException() throws IOException {
         int closedPort;
@@ -106,30 +101,27 @@ class ClientsTest {
         );
     }
 
-    // 5. ElevatorClient.status() -> το σωστό elevatorId
     @Test
     void elevatorClientStatusReturnsExpectedElevatorId() throws Exception {
         CommandResponse status = elevatorClient.status();
         assertEquals(ELEVATOR_ID, status.getElevatorId());
     }
 
-    // 6. sendCommand(3, 7) -> το nextStops περιέχει το 3 και το 7
     @Test
     void elevatorClientSendCommandAddsPickupAndDestinationToNextStops() throws Exception {
-        CommandResponse response = elevatorClient.sendCommand(1, 3, 7);
+        CommandResponse response = elevatorClient.sendCommand(1, 3, 7); 
         assertTrue(response.getNextStops().contains(3));
         assertTrue(response.getNextStops().contains(7));
     }
 
-    // Ανελκυστήρας σε συντήρηση -> ApiException 503
     @Test
     void elevatorClientSendCommandInMaintenanceThrows503() {
         elevatorController.setMaintenance(true);
 
         ApiException ex = assertThrows(
                 ApiException.class,
-                () -> elevatorClient.sendCommand(2, 3, 7)
+                () -> elevatorClient.sendCommand(1, 3, 7)
         );
-        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, ex.status());
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, ex.status()); 
     }
 }

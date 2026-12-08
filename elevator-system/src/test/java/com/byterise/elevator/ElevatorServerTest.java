@@ -125,7 +125,7 @@ class ElevatorServerTest {
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, response.statusCode());
+        assertEquals(503, response.statusCode());
     }
 
     @Test
